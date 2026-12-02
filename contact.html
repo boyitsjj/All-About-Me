@@ -47,39 +47,63 @@
         <ul class="list-unstyled mb-0">
           <li><strong>Email:</strong> <a href="mailto:jperezcbusiness@gmail.com">jperezcbusiness@gmail.com</a></li>
           <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/jorge-perez-caja-a86976270" target="_blank" rel="noopener">linkedin.com/in/jorge-perez-caja-a86976270</a></li>
-          <li><strong>School:</strong> NJIT &mdash; Human Computer Interaction, Class of 2030</li>
+          <li><strong>School:</strong> NJIT &mdash; Human-Computer Interaction, Class of 2030</li>
         </ul>
       </div>
-      <div id="thanks" class="alert alert-success d-none" role="alert">Thank you! Your message was received (demo form &mdash; nothing is stored).</div>
       <form id="contactForm" class="content-box needs-validation" novalidate>
+        <h2 class="h5 mb-1">Send a Message</h2>
+        <p class="small text-muted">Fields marked with * are required. Submitting opens your email app with your message ready to send.</p>
         <div class="row g-3">
-          <div class="col-md-6"><label for="first" class="form-label">First Name</label><input type="text" class="form-control" id="first" name="first" required></div>
-          <div class="col-md-6"><label for="last" class="form-label">Last Name</label><input type="text" class="form-control" id="last" name="last" required></div>
-          <div class="col-md-6"><label for="email" class="form-label">Email Address</label><input type="email" class="form-control" id="email" name="email" required></div>
-          <div class="col-md-6"><label for="phone" class="form-label">Phone Number (optional)</label><input type="tel" class="form-control" id="phone" name="phone"></div>
-          <div class="col-12"><label for="subject" class="form-label">Subject</label>
+          <div class="col-md-6"><label for="first" class="form-label">First Name *</label><input type="text" class="form-control" id="first" name="first" placeholder="Your first name" autocomplete="given-name" required></div>
+          <div class="col-md-6"><label for="last" class="form-label">Last Name *</label><input type="text" class="form-control" id="last" name="last" placeholder="Your last name" autocomplete="family-name" required></div>
+          <div class="col-md-6"><label for="email" class="form-label">Email Address *</label><input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" autocomplete="email" required></div>
+          <div class="col-md-6"><label for="phone" class="form-label">Phone Number <span id="phoneReq">(optional)</span></label><input type="tel" class="form-control" id="phone" name="phone" placeholder="(555) 555-5555" autocomplete="tel"></div>
+          <div class="col-12"><label for="subject" class="form-label">Subject *</label>
             <select class="form-select" id="subject" name="subject" required>
               <option value="" selected disabled>Choose...</option>
               <option>General question</option><option>Work or opportunity</option><option>Feedback on this site</option><option>Other</option>
             </select></div>
           <div class="col-12"><span class="form-label d-block">Preferred Contact Method</span>
-            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="method" id="mEmail" value="email" checked><label class="form-check-label" for="mEmail">Email</label></div>
-            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="method" id="mPhone" value="phone"><label class="form-check-label" for="mPhone">Phone</label></div></div>
-          <div class="col-12"><label for="message" class="form-label">Message</label><textarea class="form-control" id="message" name="message" rows="5" required></textarea></div>
+            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="method" id="mEmail" value="Email" checked><label class="form-check-label" for="mEmail">Email</label></div>
+            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="method" id="mPhone" value="Phone"><label class="form-check-label" for="mPhone">Phone</label></div></div>
+          <div class="col-12"><label for="message" class="form-label">Message *</label><textarea class="form-control" id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea></div>
           <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="copy" name="copy"><label class="form-check-label" for="copy">Send me a copy of this message</label></div></div>
           <div class="col-12"><button type="submit" class="btn btn-brand btn-lg">Submit</button></div>
+          <div class="col-12"><div id="status" class="alert alert-info d-none mb-0" role="status" aria-live="polite"></div></div>
         </div>
       </form>
     </div>
   </div>
 </div>
 <script>
-  // Demo form: validates fields and shows a thank-you message (no server).
-  document.getElementById('contactForm').addEventListener('submit', function (e) {
+  // Contact form: validates, then opens the visitor's email app with the message filled in.
+  var form = document.getElementById('contactForm');
+  var phone = document.getElementById('phone');
+  var status = document.getElementById('status');
+  var TO = 'jperezcbusiness@gmail.com';
+  function updatePhone() {
+    var needs = document.getElementById('mPhone').checked;
+    phone.required = needs;
+    document.getElementById('phoneReq').textContent = needs ? '*' : '(optional)';
+  }
+  document.querySelectorAll('input[name="method"]').forEach(function (r) { r.addEventListener('change', updatePhone); });
+  form.addEventListener('input', function () { status.classList.add('d-none'); });
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!this.checkValidity()) { this.classList.add('was-validated'); return; }
-    document.getElementById('thanks').classList.remove('d-none');
-    this.reset(); this.classList.remove('was-validated');
+    updatePhone();
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    var nl = String.fromCharCode(10);
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var body = 'Name: ' + v('first') + ' ' + v('last') + nl + 'Email: ' + v('email') + nl +
+               'Phone: ' + (v('phone') || 'n/a') + nl + 'Preferred contact: ' +
+               document.querySelector('input[name="method"]:checked').value + nl + nl + v('message');
+    var url = 'mailto:' + TO + '?subject=' + encodeURIComponent(v('subject') + ' (from your website)') +
+              '&body=' + encodeURIComponent(body);
+    if (document.getElementById('copy').checked) { url += '&cc=' + encodeURIComponent(v('email')); }
+    status.innerHTML = 'Thanks! Your email app should open with your message ready to send. If nothing opens, please email me directly at <a href="mailto:' + TO + '">' + TO + '</a>.';
+    status.classList.remove('d-none');
+    status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    window.location.href = url;
   });
 </script>
 </main>
